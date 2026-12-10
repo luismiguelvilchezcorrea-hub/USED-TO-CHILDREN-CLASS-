@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#351282">
+<title>Used To | A1 Word Challenge</title>
+<style>
+:root{color-scheme:dark;--ink:#f8f4ff;--muted:#d0c5ec;--bg:#15104c;--panel:#24175a;--line:#8064c6;--cyan:#8ef6ff;--lime:#efff73;--pink:#ffb5ec}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 8% 0%,#9225b6,transparent 57%),radial-gradient(ellipse at 98% 33%,#144dbd,transparent 57%),var(--bg);color:var(--ink);font-family:system-ui,sans-serif;min-height:100vh}
+main{max-width:1400px;margin:auto;padding:clamp(16px,4vw,40px)}
+header{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+h1,h2,p{margin:0}h1{font-size:clamp(3rem,9vw,6.8rem);line-height:.92;letter-spacing:-.07em}h2{font-size:clamp(1.55rem,4vw,2.25rem);line-height:1.12}
+.kicker{color:var(--cyan);font-size:.8rem;font-weight:800;letter-spacing:.12em;margin-bottom:12px}
+.stats{display:flex;gap:8px;margin:0}.stats div{min-width:76px;text-align:center;border:1px solid var(--line);border-radius:12px;background:#231947;padding:8px}
+dt{font-size:.74rem;color:var(--muted)}dd{margin:0;font-weight:850;font-size:1.2rem;color:var(--lime);font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:clamp(16px,3.5vw,32px);box-shadow:0 20px 55px #0c071e65}
+p,.intro-list{line-height:1.55}.intro-list{padding-left:24px;color:var(--muted)}.sub{color:var(--muted);margin:8px 0 16px}
+.rule{display:grid;gap:8px;margin:18px 0;padding:16px;background:#181130;border-radius:13px;border-left:4px solid var(--cyan)}
+.rule strong{color:var(--cyan)}.rule p{font-size:.98rem}
+button{font:inherit;font-weight:750;color:var(--ink);background:#392b5c;border:1px solid #74639a;border-radius:11px;min-height:44px;padding:8px 15px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--cyan);filter:brightness(1.15)}button:disabled{opacity:.52;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.primary{background:var(--lime);color:#242d0e;border-color:var(--lime)}
+.controls,.options{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.options label{display:inline-flex;gap:7px;align-items:center;font-size:.9rem;color:var(--muted)}
+input{accent-color:var(--lime);width:17px;height:17px}
+progress{width:100%;height:12px;appearance:none;display:block;margin-bottom:17px;border:0;border-radius:12px;overflow:hidden;background:#160e30}
+progress::-webkit-progress-bar{background:#160e30}progress::-webkit-progress-value{background:linear-gradient(90deg,#a88fff,var(--cyan),var(--lime))}progress::-moz-progress-bar{background:var(--cyan)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:var(--cyan);font-weight:750}
+#clock{font-variant-numeric:tabular-nums;color:var(--lime)}#clue{border-left:4px solid var(--pink);background:#392952;padding:10px 13px;border-radius:9px;margin:14px 0;color:#fceafa}
+#answer{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:68px;padding:10px;border:2px dashed #756795;background:#17102d;border-radius:12px;margin:6px 0 13px}
+#answer span{color:var(--muted)}#answer button{background:#293c56;border-color:#7797b5}#answer button:disabled{opacity:1}
+#bank{
+ position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;
+ min-height:310px;padding:16px;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 83% 90%,#5a18a9,transparent 60%),
+  radial-gradient(ellipse at 14% 20%,#1459b9,transparent 65%),
+  repeating-linear-gradient(0deg,#ffffff10 0 1px,transparent 1px 30px),
+  repeating-linear-gradient(90deg,#ffffff10 0 1px,transparent 1px 30px),
+  #1a2172;
+ border:2px solid #ad8bff;border-radius:16px;
+ box-shadow:inset 0 0 44px #100c65a0;
+}
+.slot{display:grid;place-items:center;min-width:0;min-height:128px}
+.word{
+ color:#21144a;background:var(--tile);border-color:#fff;
+ box-shadow:0 5px var(--shadow);max-width:100%;
+ overflow-wrap:anywhere;text-wrap:pretty;font-size:clamp(.95rem,2vw,1.2rem);
+}
+.slot:nth-child(4n+1){--tile:#8cf5ff;--shadow:#168397}
+.slot:nth-child(4n+2){--tile:#ffb2e4;--shadow:#a32886}
+.slot:nth-child(4n+3){--tile:#ffdd79;--shadow:#a26a23}
+.slot:nth-child(4n+4){--tile:#d4ff9d;--shadow:#5f932c}
+.motion .word{position:absolute;top:0;left:0;width:max-content;max-width:calc(100% - 20px)}
+.motion .word:focus-visible{z-index:1}
+@media(max-width:540px){
+ main{padding:10px}
+ #game{padding:14px 10px}
+ #bank{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:5px;padding:7px}
+ .stats div{min-width:69px}
+ .slot{min-height:91px}
+ .word{padding-inline:8px}
+}
+#feedback{min-height:32px;margin-top:13px;font-weight:700}#feedback.good{color:var(--lime)}#feedback.bad{color:var(--pink)}
+details{margin-top:12px;color:var(--muted)}summary{cursor:pointer;color:var(--cyan)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><p class="kicker">A1 ENGLISH · WORD CHALLENGE</p><h1>USED TO</h1></div>
+ <dl class="stats" aria-label="Game score">
+  <div><dt>Score</dt><dd id="score">0</dd></div>
+  <div><dt>Streak</dt><dd id="streak">0</dd></div>
+ </dl>
+</header>
+
+<section class="panel" id="intro" aria-labelledby="intro-title">
+ <h2 id="intro-title">Build sentences about the past</h2>
+ <p class="sub">We use <strong>used to</strong> for things we did often or things that were true in the past.</p>
+ <div class="rule">
+  <p><strong>Positive (+)</strong> · I <b>used to</b> play soccer.</p>
+  <p><strong>Negative (−)</strong> · I <b>didn't use to</b> swim.</p>
+  <p><strong>Question (?)</strong> · <b>Did</b> you <b>use to</b> ride a bike?</p>
+ </div>
+ <ol class="intro-list">
+  <li>Read the clue. Tap the cards in order.</li>
+  <li>Some cards are extra. You don't need them all.</li>
+  <li>Check your answer. Try again if you need to.</li>
+ </ol>
+ <button class="primary" id="start" type="button">Start game</button>
+</section>
+
+<section class="panel" id="game" aria-labelledby="game-title" hidden>
+ <progress id="progress" value="0" max="12" aria-label="Completed rounds"></progress>
+ <div class="row"><span id="round"></span><span id="clock" aria-label="Time remaining"></span></div>
+ <h2 id="game-title" tabindex="-1">Put the cards in order</h2>
+ <p id="clue" lang="es"></p>
+ <p id="answer-label">Your sentence</p>
+ <div id="answer" role="group" aria-labelledby="answer-label"></div>
+ <div id="bank" role="group" aria-label="Word cards"></div>
+ <div class="controls">
+  <button id="clear" type="button">Clear</button>
+  <button id="check" type="button" class="primary">Check answer</button>
+  <button id="show" type="button">Show answer</button>
+  <button id="speak" type="button" hidden>Listen</button>
+  <button id="next" type="button" class="primary" hidden>Next</button>
+ </div>
+ <p id="feedback" role="status"></p>
+ <details><summary>Grammar help</summary>
+  <div class="rule">
+   <p><strong>+</strong> Subject + <b>used to</b> + base verb</p>
+   <p><strong>−</strong> Subject + <b>didn't use to</b> + base verb</p>
+   <p><strong>?</strong> <b>Did</b> + subject + <b>use to</b> + base verb + ?</p>
+  </div>
+ </details>
+</section>
+
+<section class="panel" id="end" aria-labelledby="end-title" hidden>
+ <h2 id="end-title" tabindex="-1">Great job!</h2>
+ <p class="sub" id="result"></p>
+ <button id="restart" type="button" class="primary">Play again</button>
+</section>
+<div class="options">
+ <label><input id="motion" type="checkbox"> Moving cards</label>
+ <label><input id="timer" type="checkbox" checked> 25-second timer</label>
+</div>
+</main>
+
+<script>
+'use strict';
+const rounds = [
+ {kind:'Positive (+)', clue:'Yo solía jugar con juguetes.', parts:['I','used to','play','with toys.'], extra:['use to']},
+ {kind:'Positive (+)', clue:'Ella solía montar bicicleta.', parts:['She','used to','ride','a bike.'], extra:['rides']},
+ {kind:'Positive (+)', clue:'Él solía vivir en una casa pequeña.', parts:['He','used to','live','in a small house.'], extra:['lived']},
+ {kind:'Positive (+)', clue:'Ellos solían jugar fútbol todos los días.', parts:['They','used to','play','soccer','every day.'], extra:['use to']},
+ {kind:'Negative (−)', clue:'Antes no me gustaban las verduras.', parts:['I',"didn't",'use to','like','vegetables.'], extra:['used to']},
+ {kind:'Negative (−)', clue:'Antes no nadábamos en el mar.', parts:['We',"didn't",'use to','swim','in the sea.'], extra:['used to']},
+ {kind:'Negative (−)', clue:'Antes ella no tomaba leche.', parts:['She',"didn't",'use to','drink','milk.'], extra:['drank']},
+ {kind:'Negative (−)', clue:'Antes ellos no jugaban tenis.', parts:['They',"didn't",'use to','play','tennis.'], extra:['used to']},
+ {kind:'Question (?)', clue:'¿Solías jugar videojuegos?', parts:['Did','you','use to','play','video games?'], extra:['used to']},
+ {kind:'Question (?)', clue:'¿Ella solía caminar a la escuela?', parts:['Did','she','use to','walk','to school?'], extra:['used to']},
+ {kind:'Question (?)', clue:'¿Él solía vivir aquí?', parts:['Did','he','use to','live','here?'], extra:['lived']},
+ {kind:'Question (?)', clue:'¿Ellos solían ver televisión?', parts:['Did','they','use to','watch','TV?'], extra:['used to']}
+];
+
+const $ = (id) => document.getElementById(id);
+let index = 0;
+let score = 0;
+let streak = 0;
+let selected = [];
+let buttons = [];
+let parts = [];
+let solved = false;
+let interval;
+let seconds = 25;
+let movingCards = [];
+let frame = null;
+let lastFrame = null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const directions = [[105, 67], [-93, 81], [112, -60], [-71, -95], [81, 99], [-116, 48], [63, -108]];
+
+function bounce(position, velocity, limit, elapsed) {
+ if (limit <= 0) return [0, velocity];
+ const next = position + velocity * elapsed;
+ if (next < 0) return [Math.min(-next, limit), Math.abs(velocity)];
+ if (next > limit) return [Math.max(0, 2 * limit - next), -Math.abs(velocity)];
+ return [next, velocity];
+}
+
+function animate(now) {
+ const elapsed = lastFrame === null ? 0 : Math.min((now - lastFrame) / 1000, .05);
+ lastFrame = now;
+ const bank = $('bank');
+ const margin = 9;
+ const width = bank.clientWidth - margin * 2;
+ const height = bank.clientHeight - margin * 2 - 5;
+ for (const state of movingCards) {
+  const {card, slot} = state;
+  if (card.hidden) continue;
+  const cardWidth = card.offsetWidth;
+  const cardHeight = card.offsetHeight;
+  const maxX = Math.max(0, width - cardWidth);
+  const maxY = Math.max(0, height - cardHeight);
+  if (state.x === null) {
+   state.x = slot.offsetLeft + (slot.offsetWidth - cardWidth) / 2 - margin;
+   state.y = slot.offsetTop + (slot.offsetHeight - cardHeight) / 2 - margin;
+  }
+  state.x = Math.max(0, Math.min(state.x, maxX));
+  state.y = Math.max(0, Math.min(state.y, maxY));
+  if (!card.matches(':focus-visible')) {
+   [state.x, state.vx] = bounce(state.x, state.vx, maxX, elapsed);
+   [state.y, state.vy] = bounce(state.y, state.vy, maxY, elapsed);
+  }
+  card.style.transform = 'translate(' + (state.x + margin) + 'px, ' + (state.y + margin) + 'px)';
+ }
+ frame = requestAnimationFrame(animate);
+}
+
+function syncMotion() {
+ if (frame !== null) cancelAnimationFrame(frame);
+ frame = null;
+ lastFrame = null;
+ const active = $('motion').checked && !$('game').hidden && !solved;
+ $('bank').classList.toggle('motion', active);
+ for (const state of movingCards) {
+  state.card.style.transform = '';
+  state.x = state.y = null;
+ }
+ if (active) animate(performance.now());
+}
+const speechAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+function shuffled(items) {
+ const copy = [...items];
+ for (let i = copy.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [copy[i], copy[j]] = [copy[j], copy[i]];
+ }
+ return copy;
+}
+
+function scores() {
+ $('score').textContent = score;
+ $('streak').textContent = streak;
+}
+
+function feedback(message, style = '') {
+ $('feedback').textContent = message;
+ $('feedback').className = style;
+}
+
+function choose(id) {
+ if (solved) return;
+ selected.push(id);
+ draw();
+ const available = buttons.find((button) => !button.hidden);
+ (available || $('check')).focus();
+}
+
+function draw() {
+ $('answer').replaceChildren();
+ if (!selected.length) {
+  const note = document.createElement('span');
+  note.textContent = 'Tap the cards below.';
+  $('answer').append(note);
+ }
+ for (const id of selected) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.textContent = parts[id];
+  card.disabled = solved;
+  card.setAttribute('aria-label', 'Remove ' + parts[id]);
+  card.addEventListener('click', () => {
+   selected = selected.filter((item) => item !== id);
+   draw();
+   buttons[id].focus();
+  });
+  $('answer').append(card);
+ }
+ buttons.forEach((button, id) => {
+  button.hidden = selected.includes(id);
+  button.disabled = solved;
+ });
+ $('clear').disabled = solved || !selected.length;
+ $('check').disabled = solved || !selected.length;
+ $('show').disabled = solved;
+ $('speak').hidden = !speechAvailable || !solved;
+ $('next').hidden = !solved;
+}
+
+function stopClock() {
+ clearInterval(interval);
+}
+
+function startClock() {
+ stopClock();
+ $('clock').hidden = !$('timer').checked;
+ if (!$('timer').checked) return;
+ $('clock').textContent = seconds + ' s';
+ if (seconds === 0 || solved) return;
+ interval = setInterval(() => {
+  seconds--;
+  $('clock').textContent = seconds + ' s';
+  if (seconds === 0) {
+   stopClock();
+   feedback('Time is up. Keep going!');
+  }
+ }, 1000);
+}
+
+function load() {
+ const current = rounds[index];
+ parts = [...current.parts, ...current.extra];
+ selected = [];
+ buttons = [];
+ movingCards = [];
+ solved = false;
+ seconds = 25;
+ $('round').textContent = (index + 1) + ' / ' + rounds.length + ' · ' + current.kind;
+ $('clue').textContent = current.clue;
+ $('next').textContent = index === rounds.length - 1 ? 'See results' : 'Next';
+ $('bank').replaceChildren();
+
+ let order = shuffled(parts.map((_, id) => id));
+ if (order.slice(0, current.parts.length).every((id, position) => id === position)) {
+  order = [...order.slice(1), order[0]];
+ }
+ order.forEach((id, position) => {
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'word';
+  card.textContent = parts[id];
+  const [vx, vy] = directions[position % directions.length];
+  movingCards.push({card, slot, x:null, y:null, vx, vy});
+  card.addEventListener('click', () => choose(id));
+  slot.append(card);
+  $('bank').append(slot);
+  buttons[id] = card;
+ });
+ feedback('');
+ draw();
+ syncMotion();
+ startClock();
+ $('game-title').focus();
+}
+
+function complete(revealed) {
+ stopClock();
+ const current = rounds[index];
+ solved = true;
+ syncMotion();
+ if (revealed) {
+  streak = 0;
+  selected = current.parts.map((_, id) => id);
+  feedback(speechAvailable ? 'Answer shown. Tap Listen to hear it.' : 'Answer shown.');
+ } else {
+  score += 100;
+  streak++;
+  feedback('Correct! +100 points', 'good');
+ }
+ $('progress').value = index + 1;
+ scores();
+ draw();
+ $('next').focus();
+}
+
+function check() {
+ if (solved || !selected.length) return;
+ const current = rounds[index];
+ const answer = selected.map((id) => parts[id]).join(' ');
+ if (answer === current.parts.join(' ')) {
+  complete(false);
+ } else {
+  streak = 0;
+  scores();
+  const wrongForm = current.kind !== 'Positive (+)' && selected.some((id) => parts[id] === 'used to');
+  feedback(wrongForm ? "After did or didn't, choose USE TO. Try again!" : 'Check the cards and their order. Try again!', 'bad');
+ }
+}
+
+function start() {
+ index = score = streak = 0;
+ $('progress').max = rounds.length;
+ $('progress').value = 0;
+ scores();
+ $('intro').hidden = true;
+ $('end').hidden = true;
+ $('game').hidden = false;
+ load();
+}
+
+$('start').addEventListener('click', start);
+$('restart').addEventListener('click', start);
+$('check').addEventListener('click', check);
+$('show').addEventListener('click', () => complete(true));
+$('clear').addEventListener('click', () => {
+ selected = [];
+ feedback('');
+ draw();
+ buttons.find((button) => !button.hidden).focus();
+});
+$('next').addEventListener('click', () => {
+ if (speechAvailable) window.speechSynthesis.cancel();
+ if (index + 1 < rounds.length) {
+  index++;
+  load();
+ } else {
+  $('result').textContent = 'You built ' + score / 100 + ' of ' + rounds.length + ' sentences without showing the answer. Final score: ' + score + ' / ' + rounds.length * 100 + '.';
+  $('game').hidden = true;
+  $('end').hidden = false;
+  $('end-title').focus();
+ }
+});
+$('speak').addEventListener('click', () => {
+ const utterance = new SpeechSynthesisUtterance(rounds[index].parts.join(' '));
+ utterance.lang = 'en-US';
+ utterance.rate = .85;
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(utterance);
+});
+$('motion').checked = !reducedMotion.matches;
+$('motion').addEventListener('change', syncMotion);
+$('timer').addEventListener('change', () => {
+ if (!$('game').hidden) startClock();
+});
+</script>
+</body>
+</html>
